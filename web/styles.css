@@ -1,0 +1,115 @@
+@import "./kit.css" layer(kit);
+
+@layer app {
+  * { box-sizing: border-box }
+  [hidden] { display: none !important }
+  html, body { height: 100%; margin: 0 }
+  body { display: flex; flex-direction: column; background: var(--surface); color: var(--body); font: 400 15px/1.5 var(--font-sans) }
+  h1, h2, h3, p { margin: 0 }
+  h1 { font-size: 15px; font-weight: 500; color: var(--ink) }
+  h2 { font-size: 15px; font-weight: 500; color: var(--ink) }
+  h3 { font-size: 12px; font-weight: 400; color: var(--muted) }
+  img { display: block }
+  .quiet { font-size: 12px; color: var(--muted) }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px }
+
+  /* Full-bleed: regions meet the window's edges and are split by 1px rules. */
+  .bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 16px; border-bottom: 1px solid var(--line) }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--ink); text-decoration: none }
+  .brand strong { font-weight: 500; white-space: nowrap }
+  .prefs { display: flex; align-items: center; gap: 8px }
+  .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+  #notice { flex: none; border-radius: 0 }
+  .app { flex: 1; min-height: 0; display: grid; grid-template-columns: 372px minmax(0, 1fr) }
+
+  .panel { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line) }
+  .panel-scroll { flex: 1; min-height: 0; overflow-y: auto }
+  .group { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line) }
+  .group:last-child { border-bottom: 0 }
+  .group > .chip { align-self: flex-start }
+  .group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; color: var(--ink) }
+  .group-head span { font-size: 12px; color: var(--muted); text-align: right }
+  .group .sp-input, .group .sp-textarea { width: 100% }
+  .sp-textarea { resize: vertical }
+  .sp-seg.wide { display: flex }
+  .sp-seg.wide button { flex: 1 1 auto; min-width: 0; padding: 0 6px; font-size: 13px }
+
+  .photos { display: flex; gap: 8px; margin: -3px; padding: 3px; overflow-x: auto }
+  .photo { flex: none; width: 56px; height: 56px; padding: 0; overflow: hidden; border: 0; border-radius: var(--r-well); background: var(--well) }
+  .photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25% }
+  .photo.add { color: var(--ink); font-size: 24px; font-weight: 300; cursor: pointer }
+  .photo.add:hover { background: var(--pill) }
+  .photo[aria-current] { box-shadow: 0 0 0 2px var(--surface) inset, 0 0 0 2px var(--accent) }
+
+  .chips { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; height: 188px; margin: -3px; padding: 3px; overflow-y: auto }
+  .chip { min-height: 32px; padding: 4px 12px; border: 0; border-radius: var(--r-pill); background: var(--well); color: var(--body); font: inherit; font-size: 13px; cursor: pointer }
+  .chip:hover { background: var(--pill) }
+  .chip[aria-pressed="true"] { background: var(--accent-wash); color: var(--ink); box-shadow: inset 0 0 0 1px var(--accent) }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, 30px); gap: 8px }
+  .swatch { width: 30px; height: 30px; padding: 0; border: 1px solid var(--control-line); border-radius: 50%; background: var(--c); cursor: pointer }
+  .swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent) }
+
+  .go { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--surface) }
+  .go-hint { min-width: 0; overflow: hidden; font-size: 13px; color: var(--muted); text-overflow: ellipsis; white-space: nowrap }
+  .go .sp-btn-ink { flex: none; height: 40px; padding: 0 24px }
+
+  .stage { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; background: var(--canvas) }
+  .stage-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--surface) }
+  .stage-head h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .stage-actions { flex: none; display: flex; gap: 8px }
+  .view { flex: 1; min-height: 280px; display: grid; place-items: center; padding: 16px; container-type: size }
+  /* The largest box of the picture's own shape that fits the view. */
+  .frame { position: relative; width: min(100cqw, 100cqh * var(--w) / var(--h)); aspect-ratio: var(--w) / var(--h); overflow: hidden; border-radius: var(--r-well); background: var(--well) }
+  .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none }
+  .frame.waiting img { animation: wait 1.8s ease-in-out infinite alternate }
+  @keyframes wait { to { opacity: .45 } }
+  .compare .before { clip-path: inset(0 calc(100% - var(--x)) 0 0) }
+  .compare .line { position: absolute; inset: 0 auto 0 var(--x); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 6px rgba(0, 0, 0, .4); pointer-events: none }
+  .compare .line::after { content: ""; position: absolute; top: 50%; left: 50%; width: 28px; height: 28px; border-radius: 50%; background: #fff; box-shadow: 0 1px 6px rgba(0, 0, 0, .35); transform: translate(-50%, -50%) }
+  .compare input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y }
+  .compare:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px }
+  .tag { position: absolute; bottom: 10px; padding: 2px 10px; border-radius: var(--r-pill); background: rgba(0, 0, 0, .55); color: #fff; font-size: 12px; pointer-events: none }
+  .tag.l { left: 10px }
+  .tag.r { right: 10px }
+  .below { flex: none; display: grid; gap: 6px; justify-items: center; padding: 0 16px 12px; text-align: center; overflow-wrap: anywhere }
+  .below:empty { display: none }
+
+  .strip { flex: none; display: flex; gap: 10px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); overflow-x: auto; border-top: 1px solid var(--line); background: var(--surface) }
+  .look { flex: none; display: grid; gap: 4px; width: 84px; color: var(--muted); text-decoration: none }
+  .look-pic { display: grid; place-items: center; width: 84px; height: 104px; overflow: hidden; border-radius: var(--r-well); background: var(--well) }
+  .look-pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25% }
+  .look-name { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap }
+  .look[aria-current] { color: var(--ink) }
+  .look[aria-current] .look-pic { box-shadow: 0 0 0 2px var(--accent) }
+
+  .start { display: grid; gap: 16px; width: 100%; max-width: 920px; margin: 0 auto; padding: 24px 16px }
+  .drop { display: grid; gap: 10px; justify-items: center; padding: 40px 20px; border: 1px dashed var(--control-line); border-radius: var(--r-tile); background: var(--surface); color: var(--muted); font: inherit; cursor: pointer }
+  .drop:hover { border-color: var(--accent) }
+  .drop strong { font-size: 28px; font-weight: 300; line-height: 1.25; color: var(--ink) }
+
+  .dragging::after { content: attr(data-drop); position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: color-mix(in srgb, var(--surface) 88%, transparent); color: var(--ink); font-size: 28px; font-weight: 300; pointer-events: none }
+  .busy { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--ink) }
+  .toast { position: fixed; bottom: calc(84px + env(safe-area-inset-bottom)); left: 50%; z-index: 40; width: max-content; max-width: calc(100vw - 32px); padding: 10px 16px; border-radius: var(--r-well); background: var(--pop-bg); color: var(--pop-tx); transform: translateX(-50%) }
+  .toast.error { background: var(--danger-bg); color: var(--danger-tx) }
+  .ask { width: min(400px, calc(100vw - 32px)); padding: 20px; border: 1px solid var(--line); border-radius: var(--r-tile); background: var(--surface); color: var(--body) }
+  .ask::backdrop { background: rgba(0, 0, 0, .4) }
+  .ask p { margin: 8px 0 20px }
+  .ask-actions { display: flex; justify-content: flex-end; gap: 8px }
+
+  /* Phone: one scrolling page, the picture first, then the choices; Generate stays at the bottom. */
+  @media (max-width: 820px) {
+    html, body { height: auto }
+    .app { display: flex; flex-direction: column }
+    .stage { order: 0; overflow: visible; border-bottom: 1px solid var(--line) }
+    .panel { order: 1; border-right: 0 }
+    .panel-scroll { overflow: visible }
+    .view { flex: none; height: min(58vh, 560px) }
+    .chips { height: auto; max-height: 260px }
+    .chip { min-height: 40px }
+    .swatches { grid-template-columns: repeat(auto-fill, 40px) }
+    .swatch { width: 40px; height: 40px }
+    .go { position: sticky; bottom: 0; z-index: 10 }
+    .drop { padding: 28px 16px }
+    .sp-input, .sp-textarea { font-size: 16px }
+  }
+}

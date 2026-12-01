@@ -1,0 +1,7 @@
+#!/bin/bash
+# Bare repo hook (~/.ai-space/repos/hairstyle.git/hooks/post-receive): a push to main deploys the app.
+set -e; unset GIT_DIR
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+APP=hairstyle
+mkdir -p "${SPACE_HOME:-$HOME/.ai-space}/apps/$APP"
+exec "$HOME/.local/bin/space" app deploy "$APP" --git-dir "${SPACE_HOME:-$HOME/.ai-space}/repos/$APP.git" --rev main

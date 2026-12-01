@@ -1,0 +1,61 @@
+# The installation package's declaration (ai-space docs/app-packages.md, docs/app-catalog.md).
+# space.yaml stays spec 1 for the git deployment; the shared components must match it
+# (src/release.test.ts). To release: raise `version` here and in package.json, then tag v<version>.
+
+spec: 2
+name: hairstyle
+version: 0.1.0
+title: Hairstyle Try-On
+description: Try on hairstyles and hair colors on your own photo - pick from 98 cuts and 30 colors, get the same angle or four views, then compare with the original and download.
+icon: icon.svg
+status: active
+repo: https://github.com/ericz-lab/hairstyle.git
+i18n:
+  zh:
+    title: 换发型
+    description: 上传一张照片试发型和发色：98 款发型、30 种发色，可出原图角度或四视图，能和原图拖动对比，也能下载。
+    widgets:
+      recent: { title: 换发型 · 最近 }
+
+# Pictures come from POST /api/model/image, which needs a codex runtime (tags: try-on, four-views).
+model:
+  default: codex/intermediate
+
+widgets:
+  - name: recent
+    title: Hairstyle Try-On · Recent
+    kind: items
+    source: /api/widget
+    link: /
+    refresh: 2m
+
+storage:
+  database: sqlite
+  blobs: file
+
+backup:
+  include: [databases, files, blobs]
+
+requires:
+  spaceApi: 1
+  bun: 1.3.0
+
+offline:
+  features:
+    - Saved photos and results, comparing them and downloading
+  online:
+    - New results (the Space's image model, a codex runtime)
+
+# Background: a generation keeps running after the page is closed.
+launch:
+  kind: process
+  runtime: bun
+  entry: dist/index.js
+  mode: background
+  health: /healthz
+
+# How a checkout becomes the package, in a scratch copy.
+build:
+  install: bun install --frozen-lockfile
+  run: bun run build
+  include: [dist, icon.svg, LICENSE]
